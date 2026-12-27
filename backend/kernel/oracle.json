@@ -1,0 +1,143 @@
+{
+  "vectors": [
+    {
+      "from": "helliyard",
+      "to": "city",
+      "minute": 480,
+      "error": "",
+      "position": "city",
+      "end": 525,
+      "visited": [
+        "helliyard",
+        "city"
+      ],
+      "contacts": {
+        "kaede": "city-gate",
+        "olivier": "city-gate"
+      }
+    },
+    {
+      "from": "helliyard",
+      "to": "hameau-des-passeurs",
+      "minute": 480,
+      "error": "",
+      "position": "hameau-des-passeurs",
+      "end": 540,
+      "visited": [
+        "helliyard",
+        "hameau-des-passeurs"
+      ],
+      "contacts": {
+        "villagere-ferry": "hameau-des-passeurs"
+      }
+    },
+    {
+      "from": "city",
+      "to": "helliyard",
+      "minute": 1155,
+      "error": "",
+      "position": "helliyard",
+      "end": 1200,
+      "visited": [
+        "helliyard",
+        "city"
+      ],
+      "contacts": {
+        "kaede": "city-gate",
+        "olivier": "city-gate"
+      }
+    },
+    {
+      "from": "hameau-des-passeurs",
+      "to": "helliyard",
+      "minute": 1140,
+      "error": "",
+      "position": "helliyard",
+      "end": 1200,
+      "visited": [
+        "helliyard",
+        "hameau-des-passeurs"
+      ],
+      "contacts": {
+        "villagere-ferry": "hameau-des-passeurs"
+      }
+    },
+    {
+      "from": "helliyard",
+      "to": "city",
+      "minute": 1110,
+      "error": "",
+      "position": "city",
+      "end": 1155,
+      "visited": [
+        "helliyard",
+        "city"
+      ],
+      "contacts": {
+        "kaede": "city-gate",
+        "olivier": "city-gate"
+      }
+    },
+    {
+      "from": "helliyard",
+      "to": "city",
+      "minute": 1111,
+      "error": "Temps insuffisant pour rentrer avant la nuit.",
+      "position": "helliyard",
+      "end": 1111,
+      "visited": [
+        "helliyard"
+      ],
+      "contacts": {}
+    },
+    {
+      "from": "helliyard",
+      "to": "hameau-des-passeurs",
+      "minute": 1080,
+      "error": "",
+      "position": "hameau-des-passeurs",
+      "end": 1140,
+      "visited": [
+        "helliyard",
+        "hameau-des-passeurs"
+      ],
+      "contacts": {
+        "villagere-ferry": "hameau-des-passeurs"
+      }
+    },
+    {
+      "from": "helliyard",
+      "to": "hameau-des-passeurs",
+      "minute": 1081,
+      "error": "Temps insuffisant pour rentrer avant la nuit.",
+      "position": "helliyard",
+      "end": 1081,
+      "visited": [
+        "helliyard"
+      ],
+      "contacts": {}
+    },
+    {
+      "from": "helliyard",
+      "to": "helliyard",
+      "minute": 480,
+      "error": "Vous êtes déjà sur place.",
+      "position": "helliyard",
+      "end": 480,
+      "visited": [
+        "helliyard"
+      ],
+      "contacts": {}
+    }
+  ],
+  "random": [
+    0.687099481234327,
+    0.5234320203308016,
+    0.5328830594662577,
+    0.09787992713972926,
+    0.8194108456373215,
+    0.4558740353677422,
+    0.6245289002545178,
+    0.537705666385591
+  ]
+}

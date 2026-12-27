@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <title>HELLiYARD · Surface</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="../../dist/renderer.js"></script>
+  </head>
+  <body>
+    <header>HELLiYARD <span>CARTE DE SURFACE</span></header>
+    <main>
+      <section>
+        <small>POSITION ACTUELLE</small>
+        <h1 id="place">…</h1>
+        <time id="clock"></time>
+        <p id="info" role="status">Lecture du journal…</p>
+        <nav id="routes"></nav>
+      </section>
+      <aside>
+        <small>JOURNAL DES ARRIVÉES</small>
+        <ol id="log"></ol>
+      </aside>
+    </main>
+    <footer>Journée isolée · Trajets sûrs · Sauvegarde automatique</footer>
+  </body>
+</html>

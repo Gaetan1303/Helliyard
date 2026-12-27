@@ -1,0 +1,22 @@
+# Bilan du premier lot local
+Base Helliyard 27e8b4c580a4ad15822e4236a74e119fa0e048b1. Sources épinglées dans les deux audits. Un seul lot Git, sans réécriture des sources. Le SHA de livraison est celui du commit qui ajoute ce document, consultable avec `git log -1 --diff-filter=A --format=%H -- docs/livraison.md`. Liste exacte avec `git diff --name-status 27e8b4c HEAD` sur ce commit. Seul .gitignore préexistait parmi les fichiers modifiés. Aucune suppression.
+
+Phase | État du périmètre initial | Ajouts et vérification | Risque ou suite
+---|---|---|---
+0 Audit | réalisé, défaut source ouvert | docs/audit_*, inventaire_*, DECISIONS-EN-ATTENTE, tools/inventory.mjs et reference-unity.ps1. SHA GitHub comparés aux arbres locaux, pnpm test 1 056 succès | Game-Unity ne compile pas avec ses seuls fichiers suivis. Contre-épreuve locale avec scripts ignorés, 87 succès et un échec sur 88. Voir son audit
+1 Conception | première version, partielle sur les règles de campagne | GDD, ARCHITECTURE, ADR, SDD et MODELE relus contre la matrice. Huit diagrammes Mermaid en source | approfondir les règles de progression et campagnes domaine par domaine, rendu Mermaid non testé
+2 Outillage | validé localement | go.mod, package et verrou npm, tsconfig, .gitattributes, contrats, tests et workflow Windows. npm run lint et build réussis, deux builds locaux Go de même empreinte | exécution GitHub Actions non observée, Unity sous licence hors runner standard
+3 Noyau | tranche initiale validée | backend/kernel, store et cmd. go test ./... et tests de réouverture, refus disque, version, journal altéré, pause et ordre | pas de moteur de campagne, registre complet ou migration des sauvegardes historiques
+4 Clients | validé sur Windows x64 | apps/desktop, apps/unity, tests C# et tools de lancement. dotnet build tests/UnityCheck.csproj et deux exécutions de smoke.cjs réussies | Player séparé de projection uniquement. Aucun port de combat, aucune validation visuelle exhaustive
+5 Trajets | validé pour deux routes sûres | tools/oracle.ts, backend/kernel/oracle.json, tests/contract.test.cjs. npm test réussi. Arrivée à 525, acquittement de révision 1 par Unity | intégrer les rencontres et les autres gardes de campagne avant de remplacer world-travel
+6 Portabilité | validé sur Node | wasm/main.go et tools/wasm.cjs. npm run wasm réussi sur tests du noyau et trois comparaisons de sorties | compatibilité navigateur et packaging à mesurer
+
+## Preuves et limites
+Les tests de caractérisation appellent startTravel sur une partie initialisée par les commandes du tutoriel, sans événement en attente, capture en transit ou legacyReturn. Ils comparent le refus éventuel, la position, les visites, contacts et minutes sur neuf cas. Les événements v1 sont une projection des arrivées. Les huit nombres de référence de SeededRandom valident le générateur, sans consommer d’aléa sur route sûre. Le générateur de fixture refuse les autres SHA. Le port conserve la responsabilité du serveur. Aucun branchement inverse dans Game-Reprise.
+
+La session locale est un journal de commandes et d’événements complet pour cette tranche. Les échéances de Clock sont sérialisables et testées séparément. La session ne persiste pas encore une mission en cours. Un arrêt brutal entre publication disque et réponse exige une relecture ou le même ID. La résistance aux coupures physiques de courant n’a pas été mesurée.
+
+Sur une exécution Windows, dist/preview.wasm pesait 3 375 652 octets. Trois mesures ponctuelles en ms, démarrage du processus inclus, ont donné 139/85, 26/68 et 30/68 (natif/WASM). Ces chiffres incluent le coût de Node et du chargement. Aucune garantie de débit. Le profil de couverture `go test -cover ./...` donne 84,4 % des instructions de kernel et 86,1 % de store. Les deux points d’entrée mesurés à 0 % par cette commande sont testés en processus séparés.
+
+## Reproduction
+Les commandes du README distinguent les vérifications autonomes, le Player et les sources voisines. Pour répéter le contrôle Unity de référence avec les fichiers hors Git, ajouter -WithLocalLibrary à tools/reference-unity.ps1. Cette seconde exécution ne remplace jamais le contrôle sur l’archive du commit. Les erreurs initiales d’accès au cache Go, à NuGet et au binaire Electron ont été levées en exécutant les outils avec leurs droits locaux. La connexion à Unity Hub a permis de relancer le build refusé initialement pour absence de licence.

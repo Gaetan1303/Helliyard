@@ -1,0 +1,24 @@
+{
+  "name": "helliyard",
+  "private": true,
+  "version": "0.1.0",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && go build -trimpath -buildvcs=false -o dist/helliyard.exe ./backend/cmd",
+    "start:unity":"npm run build && node tools/start.cjs --unity",
+    "start": "npm run build && node tools/start.cjs",
+    "test": "go test ./... && node --test tests/*.test.cjs",
+    "format": "prettier --write apps/desktop tools tests contracts && go fmt ./...",
+    "lint": "prettier --check apps/desktop tools tests contracts && tsc --noEmit && go vet ./...",
+    "wasm": "node tools/wasm.cjs",
+    "oracle": "tsx tools/oracle.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "ajv": "8.17.1",
+    "electron": "45.8.2",
+    "prettier": "3.6.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

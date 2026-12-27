@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "apps/desktop",
+    "skipLibCheck": true
+  },
+  "include": [
+    "apps/desktop/*.ts"
+  ]
+}

@@ -1,0 +1,77 @@
+body {
+  background:
+    radial-gradient(ellipse at 10% 12%, #23413f, transparent 70%), #101c21;
+  color: #f9ecd4;
+  margin: 6vw;
+  font: 16px system-ui;
+}
+header,
+small {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #e3ba76;
+}
+header {
+  font: bold 23px Georgia;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #536159;
+}
+span {
+  float: right;
+  font: 12px system-ui;
+  letter-spacing: 0.18em;
+}
+main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 6vw;
+  margin: 7vh 0;
+}
+h1 {
+  font: normal clamp(38px, 6vw, 78px) Georgia;
+  margin: 14px 0;
+}
+time {
+  font-size: 28px;
+  color: #edc888;
+}
+button {
+  background: #e8c389;
+  border: none;
+  color: #162227;
+  display: block;
+  padding: 18px;
+  margin: 12px 0;
+  width: 100%;
+  text-align: left;
+  font: bold 16px system-ui;
+  cursor: pointer;
+  border-radius: 4px;
+}
+button:hover {
+  background: #ffe5b6;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  max-height: 46vh;
+  overflow: auto;
+}
+li {
+  padding: 10px 0;
+  border-bottom: 1px solid #536159;
+}
+ol:empty:after {
+  content: "Aucun trajet enregistré.";
+}
+footer,
+p,
+ol {
+  color: #bfd1ca;
+  font-size: 14px;
+}
+@media (max-width: 620px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}

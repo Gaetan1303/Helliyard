@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UnityManaged Condition="'$(UnityManaged)'==''">C:/Program Files/Unity/Hub/Editor/6000.5.3f1/Editor/Data/Managed/UnityEngine</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../apps/unity/**/*.cs" />
+    <Reference Include="$(UnityManaged)/UnityEngine.CoreModule.dll;$(UnityManaged)/UnityEngine.IMGUIModule.dll;$(UnityManaged)/UnityEngine.JSONSerializeModule.dll;$(UnityManaged)/UnityEngine.TextRenderingModule.dll;$(UnityManaged)/UnityEditor.CoreModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
