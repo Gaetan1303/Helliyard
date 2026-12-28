@@ -21,7 +21,7 @@ flowchart TD
 ## Commandes
 ```mermaid
 sequenceDiagram
- Renderer->>Preload: destination et révision
+ Renderer->>Preload: action, identifiant et révision
  Preload->>Main: IPC limité
  Main->>Go: JSON v1 avec identifiant
  Go->>Go: contrôler reçu, révision, trajet et retour
@@ -44,13 +44,21 @@ stateDiagram-v2
  EnCours --> Résolue: échéance
  Résolue --> [*]
 ```
-Le trajet normal termine dans la transaction. L’ordonnanceur teste séparément les pauses. Aucune interruption fictive de gameplay.
+Toute opération en file, même suspendue, empêche les trajets et activités instantanées. Le trajet normal se termine dans la transaction. L’ordonnanceur teste séparément les pauses. Aucune interruption fictive de gameplay.
 ## Sauvegarde
 ```mermaid
 flowchart LR
   Validation --> Copie --> Temporaire --> Sync --> Renommage --> Publication
   Journal --> Relecture --> Validation
 ```
+Le verrou exclusif porte sur le fichier voisin .lock, stable pendant le remplacement du journal. Chaque processus relit et valide le disque sous verrou avant de traiter une commande ou une lecture. La fermeture du descripteur libère le verrou, y compris à la fin du processus. Deux intentions distinctes pour la même révision produisent une seule écriture. La seconde reçoit stale_revision. Cette garantie concerne les clients coopératifs sur disque local. Une coupure de courant et la synchronisation entre machines restent hors test.
+
+Electron valide les trames avec `contracts/request_v1.json` et `contracts/response_v1.json`. Une trame illisible, la sortie du processus ou cinq secondes sans réponse déclenchent une seule nouvelle tentative sur un processus neuf. Le reçu idempotent peut être ancien. Une lecture séparée fournit la projection courante. L’identifiant reste en mémoire dans la fenêtre jusqu’à la reprise ou à la relecture.
+
+## Mesures Windows
+
+Le script `tools/measure.ps1` lance 20 processus Go successifs et utilise un fichier neuf par processus. Il mesure le premier aller-retour sur les flux standard après lancement puis 16 voyages entre Helliyard et la Ville, synchronisation disque incluse. Sur le poste local avec Go 1.26.0, les 20 premières lectures donnent 21,06 ms de médiane et 26,54 ms au 95e centile. Les 320 écritures donnent respectivement 2,74 et 4,50 ms. Le maximum des pics de mémoire résidente est de 7,35 Mio pour Go seul. Le journal est court et rejoué intégralement. Ces valeurs ne permettent aucune comparaison avec C# ou Rust ni extrapolation à une campagne.
+
 ## Processus
 ```mermaid
 sequenceDiagram

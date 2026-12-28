@@ -39,14 +39,7 @@ else
           e.senderFrame.url !== pathToFileURL(index).href
         )
           throw Error("origin");
-        if (
-          x !== undefined &&
-          (!x ||
-            !Number.isSafeInteger(x.revision) ||
-            typeof x.to !== "string" ||
-            x.to.length > 64)
-        )
-          throw Error("intent");
+
         const v = await engine.ask(x);
         if (!("error" in v)) unity?.publish(v);
         return v;
@@ -66,11 +59,19 @@ else
       app.on("window-all-closed", () => app.quit());
       await win.loadFile(index);
       if (smoke) {
+        const path = ["snare", "city", "streets", "discover", "helliyard"];
         for (let i = 0; i < 200; i++) {
           const state = await win.webContents.executeJavaScript(
-            `(()=>{const b=document.querySelector('[data-to="city"]');if(b&&!b.disabled)b.click();return document.body.innerText})()`,
+            `(()=>{const b=document.querySelector('[data-to="${path[0]}"]');if(b&&!b.disabled){b.click();return "clicked"}return document.body.innerText})()`,
           );
-          if (state.includes("08:45") && (!unity || unity.ack() === "1")) {
+          if (state === "clicked") path.shift();
+          if (
+            !path.length &&
+            state.includes("09:55") &&
+            state.includes("900 or") &&
+            state.includes("Pierre-Muette") &&
+            (!unity || unity.ack() === "5")
+          ) {
             console.log("SMOKE OK", unity ? "Unity ACK" : "Electron");
             app.quit();
             return;

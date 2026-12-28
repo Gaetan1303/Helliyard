@@ -16,9 +16,11 @@ type Command struct {
 	Type     string `json:"type"`
 	ID       string `json:"id"`
 	Revision int    `json:"revision"`
-	To       string `json:"to"`
+	To       string `json:"to,omitempty"`
 }
 type View struct {
+	kernel.Progress
+	Actions  []kernel.Action   `json:"actions"`
 	V        int               `json:"v"`
 	Revision int               `json:"revision"`
 	Position string            `json:"position"`
@@ -39,13 +41,18 @@ const rules = "surface-1"
 
 type Session struct {
 	path string
-	log  journal
 }
 
 var validID = regexp.MustCompile("^[a-zA-Z0-9_-]{1,64}$")
 
 func (c Command) valid() bool {
-	return c.V == 1 && c.Type == "travel" && validID.MatchString(c.ID) && c.Revision >= 0 && (c.To == kernel.Home || c.To == kernel.Ferry || c.To == kernel.City)
+	if c.V != 1 || !validID.MatchString(c.ID) || c.Revision < 0 {
+		return false
+	}
+	if c.Type != "travel" {
+		return c.To == "" && (c.Type == "snare" || c.Type == "streets" || c.Type == "discover")
+	}
+	return c.To == kernel.Home || c.To == kernel.Ferry || c.To == kernel.City
 }
 func replay(commands []Command) (View, error) {
 	w := kernel.New()
@@ -55,17 +62,53 @@ func replay(commands []Command) (View, error) {
 			return View{}, errors.New("invalid_log")
 		}
 		seen[c.ID] = true
-		if err := w.Travel(c.ID, c.To); err != nil {
+		var err error
+		if c.Type == "travel" {
+			err = w.Travel(c.ID, c.To)
+		} else {
+			err = w.Act(c.Type)
+		}
+		if err != nil {
 			return View{}, err
 		}
 	}
-	return View{1, len(commands), w.Position, w.Clock.Minute, w.Visited, w.Contacts, w.Choices(), w.Events}, nil
+	return View{V: 1, Revision: len(commands), Progress: w.Progress, Actions: w.Actions(),
+		Position: w.Position, Minute: w.Clock.Minute, Visited: w.Visited, Contacts: w.Contacts,
+		Choices: w.Choices(), Events: w.Events}, nil
 }
 func Open(path string) (*Session, error) {
-	s := &Session{path: path, log: journal{1, rules, []Command{}, []kernel.Event{}}}
-	b, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
+	s := &Session{path: path}
+	if _, err := os.Stat(filepath.Dir(path)); errors.Is(err, os.ErrNotExist) {
 		return s, nil
+	}
+	lock, err := s.lock()
+	if err != nil {
+		return nil, err
+	}
+	defer lock.Close()
+	_, err = s.load()
+	if err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+// The journal is replaced by rename. Keep the lock on a stable sibling inode.
+func (s *Session) lock() (*os.File, error) {
+	f, err := os.OpenFile(s.path+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err = exclusive(f); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+func (s *Session) load() ([]Command, error) {
+	b, err := os.ReadFile(s.path)
+	if errors.Is(err, os.ErrNotExist) {
+		return []Command{}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -83,8 +126,7 @@ func Open(path string) (*Session, error) {
 			return nil, errors.New("invalid_event")
 		}
 	}
-	s.log = j
-	return s, nil
+	return j.Commands, nil
 }
 func persist(path string, j journal) error {
 	f, err := os.CreateTemp(filepath.Dir(path), ".journey-*")
@@ -121,12 +163,27 @@ func (s *Session) Handle(line []byte) (View, error) {
 			return View{}, errors.New("bad_request")
 		}
 	}
-	cmds := s.log.Commands
-	if c.Type == "read" && len(keys) == 2 {
-		return replay(cmds)
+	read := c.Type == "read" && len(keys) == 2
+	if !read {
+		shape := len(keys) == 4 && keys["to"] == nil
+		if c.Type == "travel" {
+			shape = len(keys) == 5 && keys["to"] != nil
+		}
+		if !c.valid() || !shape || keys["id"] == nil || keys["revision"] == nil || string(keys["revision"]) == "null" {
+			return View{}, errors.New("bad_request")
+		}
 	}
-	if !c.valid() || len(keys) != 5 || keys["id"] == nil || keys["to"] == nil || keys["revision"] == nil || string(keys["revision"]) == "null" {
-		return View{}, errors.New("bad_request")
+	lock, err := s.lock()
+	if err != nil {
+		return View{}, errors.New("save_failed")
+	}
+	defer lock.Close()
+	cmds, err := s.load()
+	if err != nil {
+		return View{}, err
+	}
+	if read {
+		return replay(cmds)
 	}
 	for i, prev := range cmds {
 		if prev.ID == c.ID {
@@ -148,6 +205,6 @@ func (s *Session) Handle(line []byte) (View, error) {
 	if persist(s.path, j) != nil {
 		return View{}, errors.New("save_failed")
 	}
-	s.log = j
+
 	return v, nil
 }

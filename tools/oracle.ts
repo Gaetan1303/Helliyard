@@ -1,9 +1,15 @@
 import {
   createGameState,
+  exportSave,
+  restoreSave,
   applyGlobalAction,
   applyRoomAction,
 } from "../../Game-Reprise/apps/api/src/gameState";
-import { startTravel } from "../../Game-Reprise/apps/api/src/game/world/activities";
+import {
+  startTravel,
+  exploreDistrict,
+  applyWorldActivity,
+} from "../../Game-Reprise/apps/api/src/game/world/activities";
 import { SeededRandom } from "../../Game-Reprise/packages/sim/src/rng/seeded";
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -69,3 +75,43 @@ writeFileSync(
     2,
   ) + "\n",
 );
+
+const game = createGameState();
+applyRoomAction(game, "floor-1", "place-trap", { occupantId: "snare" });
+applyRoomAction(game, "floor-2", "place-monster", {
+  occupantId: "goblin-guard",
+});
+applyGlobalAction(game, "start-game");
+applyGlobalAction(game, "skip-tutorial");
+function snapshot(s: typeof game) {
+  return {
+    position: s.surface.position,
+    minute: s.city.minuteOfDay,
+    visited: [...s.surface.visited],
+    contacts: { ...s.surface.knownNpcs },
+    gold: Number(s.dungeon.gold),
+    snare: s.dungeon.rooms
+      .get("floor-3")!
+      .occupants.some(
+        (o) => o.kind === "trap" && o.trapId === "snare" && o.armed,
+      ),
+    district: s.surface.district,
+    investigation: s.surface.investigation.stage,
+  };
+}
+const loop = [snapshot(game)];
+applyRoomAction(game, "floor-3", "place-trap", { occupantId: "snare" });
+loop.push(snapshot(game));
+startTravel(game, "city");
+loop.push(snapshot(game));
+exploreDistrict(game, "city-streets");
+loop.push(snapshot(game));
+applyWorldActivity(game, "world-investigate", { step: "discover" });
+loop.push(snapshot(game));
+startTravel(game, "helliyard");
+loop.push(snapshot(game));
+assert.deepEqual(
+  snapshot(restoreSave(createGameState(), exportSave(game))),
+  snapshot(game),
+);
+writeFileSync("backend/kernel/loop.json", JSON.stringify(loop, null, 2) + "\n");

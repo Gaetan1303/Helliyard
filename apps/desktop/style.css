@@ -48,7 +48,11 @@ button {
   cursor: pointer;
   border-radius: 4px;
 }
-button:hover {
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+button:enabled:hover {
   background: #ffe5b6;
 }
 ol {
@@ -62,7 +66,7 @@ li {
   border-bottom: 1px solid #536159;
 }
 ol:empty:after {
-  content: "Aucun trajet enregistré.";
+  content: "Aucune action enregistrée.";
 }
 footer,
 p,

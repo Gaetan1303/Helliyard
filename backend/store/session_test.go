@@ -2,6 +2,7 @@ package store
 
 import (
 	"bytes"
+
 	"os"
 	"path/filepath"
 	"reflect"
@@ -78,7 +79,41 @@ func TestRollback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Handle([]byte(`{"v":1,"id":"a","type":"travel","revision":0,"to":"city"}`)); err == nil || len(s.log.Commands) != 0 {
+
+	if _, err = s.Handle([]byte(`{"v":1,"id":"a","type":"travel","revision":0,"to":"city"}`)); err == nil || err.Error() != "save_failed" {
 		t.Fatal("write failure")
+	}
+}
+
+func TestTwoSessions(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "journey.save")
+	start := make(chan struct{})
+	result := make(chan error, 2)
+	sessions := []*Session{}
+	for _, to := range []string{"city", "hameau-des-passeurs"} {
+		s, err := Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sessions = append(sessions, s)
+		go func() {
+			<-start
+			_, err := s.Handle([]byte(`{"v":1,"id":"` + to + `","type":"travel","revision":0,"to":"` + to + `"}`))
+			result <- err
+		}()
+	}
+	close(start)
+	a, b := <-result, <-result
+	if b == nil {
+		a, b = b, a
+	}
+	if a != nil || b == nil || b.Error() != "stale_revision" {
+		t.Fatal(a, b)
+	}
+	for _, s := range sessions {
+		v, err := s.Handle([]byte(`{"v":1,"type":"read"}`))
+		if err != nil || v.Revision != 1 || len(v.Events) != 1 {
+			t.Fatal(v, err)
+		}
 	}
 }

@@ -80,3 +80,39 @@ func TestResume(t *testing.T) {
 		t.Fatal("reversal")
 	}
 }
+
+func TestOperationBlocksChoices(t *testing.T) {
+	w := New()
+	if err := w.Clock.Schedule("ritual", 10); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if len(w.Choices()) != 0 || len(w.Actions()) != 0 {
+			t.Fatal("busy choices")
+		}
+		if err := w.Travel("a", City); err == nil || err.Error() != "busy" || w.Clock.Minute != 480 {
+			t.Fatal(w, err)
+		}
+		if i == 0 {
+			if err := w.Clock.Pause("ritual", true); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+func TestDiscoveryReservesReturn(t *testing.T) {
+	for _, minute := range []int{1130, 1131} {
+		w := New()
+		if w.Act("discover") == nil || w.Travel("a", City) != nil || w.Act("discover") == nil || w.Act("streets") != nil {
+			t.Fatal(w)
+		}
+		w.Clock.Minute = minute
+		err := w.Act("discover")
+		if (err == nil) != (minute == 1130) || w.Act("discover") == nil || w.Travel("b", Home) != nil {
+			t.Fatal(w, err)
+		}
+		if minute == 1130 && w.Clock.Minute != 1200 {
+			t.Fatal(w)
+		}
+	}
+}

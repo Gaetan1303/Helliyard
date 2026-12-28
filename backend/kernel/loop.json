@@ -1,0 +1,93 @@
+[
+  {
+    "position": "helliyard",
+    "minute": 480,
+    "visited": [
+      "helliyard"
+    ],
+    "contacts": {},
+    "gold": 1000,
+    "snare": false,
+    "district": "city-gate",
+    "investigation": "unknown"
+  },
+  {
+    "position": "helliyard",
+    "minute": 480,
+    "visited": [
+      "helliyard"
+    ],
+    "contacts": {},
+    "gold": 900,
+    "snare": true,
+    "district": "city-gate",
+    "investigation": "unknown"
+  },
+  {
+    "position": "city",
+    "minute": 525,
+    "visited": [
+      "helliyard",
+      "city"
+    ],
+    "contacts": {
+      "kaede": "city-gate",
+      "olivier": "city-gate"
+    },
+    "gold": 900,
+    "snare": true,
+    "district": "city-gate",
+    "investigation": "unknown"
+  },
+  {
+    "position": "city",
+    "minute": 525,
+    "visited": [
+      "helliyard",
+      "city"
+    ],
+    "contacts": {
+      "kaede": "city-gate",
+      "olivier": "city-gate",
+      "ino": "city-streets"
+    },
+    "gold": 900,
+    "snare": true,
+    "district": "city-streets",
+    "investigation": "unknown"
+  },
+  {
+    "position": "city",
+    "minute": 550,
+    "visited": [
+      "helliyard",
+      "city"
+    ],
+    "contacts": {
+      "kaede": "city-gate",
+      "olivier": "city-gate",
+      "ino": "city-streets"
+    },
+    "gold": 900,
+    "snare": true,
+    "district": "city-streets",
+    "investigation": "discovered"
+  },
+  {
+    "position": "helliyard",
+    "minute": 595,
+    "visited": [
+      "helliyard",
+      "city"
+    ],
+    "contacts": {
+      "kaede": "city-gate",
+      "olivier": "city-gate",
+      "ino": "city-streets"
+    },
+    "gold": 900,
+    "snare": true,
+    "district": "city-gate",
+    "investigation": "discovered"
+  }
+]
